@@ -15,6 +15,7 @@ sur **ASD-STF100** et sur la boîte à outils **Diátaxis (FR)**.
   Correspondance canonique des quadrants, garde-fous et liens inter-quadrants.
 - [Commandes CLI et codes retour](cli-et-codes-retour.md) —
   Options, arguments, variables et codes de sortie des outils CLI et scripts.
+- [Téléchargements PDF](telechargements-pdf.md) — Spécification PDF publiable ([ASD-STF100_ISSUE1.pdf](../../dist/ASD-STF100_ISSUE1.pdf)) et URLs versionnées.
 
 ## Quadrants associés
 

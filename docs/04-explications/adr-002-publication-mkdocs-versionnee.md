@@ -58,12 +58,14 @@ Cette architecture repose sur quatre mécanismes principaux :
 2. **Hook MkDocs Material découplé (`scripts/mkdocs_hooks.py`) :**
    - Importe `mkdocs.structure.files` uniquement dans `on_files` pour garder le module testable sans MkDocs.
    - Injecte quatre documents virtuels (`overview.md` depuis `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `NOTICE.md`).
+   - Découvre les fichiers `dist/*.pdf` via `on_files` et les embarque sous `/<version>/pdf/` dans chaque version générée.
    - Découvre automatiquement `docs/RELEASE_NOTES_*.md` triés par SemVer inverse sous `Versions et gouvernance`.
    - Convertit les alertes GitHub (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) hors blocs de code.
-   - Applique `gfm_slugify` aux titres français accentués et réécrit les liens relatifs vers `docs/` ou vers GitHub `blob`/`tree` (dont `LICENSE`, `dist/ASD-STF100_ISSUE1.pdf` et `skills/`).
+   - Applique `gfm_slugify` aux titres français accentués et réécrit les liens relatifs vers `docs/`, vers `/<version>/pdf/*.pdf` pour les PDF embarqués (avec repli GitHub `blob/` sur les anciens snapshots sans `dist/*.pdf`) ou vers GitHub `blob`/`tree` (dont `LICENSE` et `skills/`).
+   - Injecte l'attribut HTML `download` sur les liens PDF locaux dans `on_page_content`.
    - Élague les entrées absentes avec `prune_nav_for_existing_files`.
 3. **Routage Apache statique sur IONOS (`.htaccess` et redirections HTML) :**
-   - Écrit un fichier `.htaccess` avec `Options -Indexes -MultiViews`, `ErrorDocument 404` et compression `mod_deflate`.
+   - Écrit un fichier `.htaccess` avec `Options -Indexes -MultiViews`, `AddType application/pdf .pdf`, `ErrorDocument 404` et compression `mod_deflate`.
    - Ajoute les en-têtes HTTP de sécurité, le cache sur `versions.json`, la redirection HTTPS `301` et les alias `302` (`/`, `/latest/`, `/dev/`).
    - Génère les pages HTML de repli `index.html`, `latest/index.html` et `dev/index.html`.
 4. **Barrières de confidentialité et épinglage CI :**

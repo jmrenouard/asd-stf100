@@ -58,5 +58,7 @@ Des données désynchronisées créent un écart entre le PDF et le Markdown.
 
 ## Documentation associée
 
+- Catalogue des fichiers PDF publiés : [Téléchargements PDF](../03-reference/telechargements-pdf.md)
+- Spécification compilée actuelle : [ASD-STF100_ISSUE1.pdf](../../dist/ASD-STF100_ISSUE1.pdf)
 - Référence des commandes : [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
 - Décision technique : [ADR-001 — Adaptation française](../04-explications/adr-001-adaptation-francaise.md)

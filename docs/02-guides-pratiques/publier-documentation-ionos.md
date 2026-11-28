@@ -28,9 +28,9 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
    - `IONOS_FTP_USERNAME` : identifiant du compte SFTP IONOS.
    - `IONOS_FTP_PASSWORD` : mot de passe du compte SFTP.
    - `IONOS_FTP_PORT` : numéro de port `22`.
-   - `IONOS_REMOTE_PATH` : dossier distant `asd-stf100.lightpath.fr`.
+   - `IONOS_REMOTE_PATH` : dossier distant cible configuré sur IONOS (par exemple `asd-stf100.ligthpath.fr`).
 
-3. Vérifiez que le dossier distant `asd-stf100.lightpath.fr` existe sur IONOS.
+3. Vérifiez que le dossier distant configuré dans `IONOS_REMOTE_PATH` existe sur IONOS.
 4. Vérifiez la synchronisation des fichiers générés depuis la source JSON :
 
    ```bash
@@ -49,12 +49,13 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
    python scripts/build_versioned_docs.py --output site_dist --base-url https://asd-stf100.lightpath.fr --main-ref WORKTREE
    ```
 
-7. Vérifiez la présence des six sorties critiques dans `site_dist/` :
+7. Vérifiez la présence des sept sorties critiques dans `site_dist/` :
 
    - `site_dist/versions.json`
    - `site_dist/index.html`
    - `site_dist/.htaccess`
    - `site_dist/main/index.html`
+   - `site_dist/main/pdf/ASD-STF100_ISSUE1.pdf`
    - `site_dist/latest/index.html`
    - `site_dist/dev/index.html`
 
@@ -71,6 +72,7 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
    curl -fsSL https://asd-stf100.lightpath.fr/versions.json
    curl -fsSLI https://asd-stf100.lightpath.fr/latest/
    curl -fsSLI https://asd-stf100.lightpath.fr/main/
+   curl -fsSLI https://asd-stf100.lightpath.fr/latest/pdf/ASD-STF100_ISSUE1.pdf
    ```
 
 4. Confirmez que `versions.json` liste chaque version publiée.
