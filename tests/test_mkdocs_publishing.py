@@ -389,12 +389,14 @@ def test_mkdocs_hooks_rewrite_relative_links_virtual_html_and_exclusions() -> No
     assert f"]({REPO_GITHUB_URL}/blob/v1.0.0/LICENSE)" in rewritten_contrib
 
     rewritten_hosted_pdf = hooks.rewrite_relative_links(
-        "- [PDF](dist/ASD-STF100_ISSUE1.pdf)\n",
+        "- [PDF](dist/ASD-STF100_ISSUE1.pdf)\n"
+        "- [PDFQuery](dist/ASD-STF100_ISSUE1.pdf?download=1#page=2)\n",
         page_src_path="overview.md",
         ref="v1.0.0",
         available_pdfs=["ASD-STF100_ISSUE1.pdf"],
     )
     assert "](pdf/ASD-STF100_ISSUE1.pdf)" in rewritten_hosted_pdf
+    assert "](pdf/ASD-STF100_ISSUE1.pdf?download=1#page=2)" in rewritten_hosted_pdf
 
     rewritten_missing_pdf = hooks.rewrite_relative_links(
         "- [PDF](dist/ASD-STF100_ISSUE1.pdf)\n",
@@ -692,6 +694,7 @@ def test_mkdocs_hooks_add_pdf_download_attributes_and_on_page_content() -> None:
     html_input = (
         '<p><a href="pdf/ASD-STF100_ISSUE1.pdf">Direct</a> '
         '<a class="md-button" href="../../pdf/ASD-STF100_ISSUE1.pdf#page=2">Nested</a> '
+        '<a title="download file" href="pdf/ASD-STF100_ISSUE1.pdf?v=1">TitleWord</a> '
         '<a href="pdf/ASD-STF100_ISSUE1.pdf" download>Already</a> '
         '<a href="https://example.com/pdf/external.pdf">External</a> '
         '<a href="03-reference/cli-et-codes-retour/">HTML page</a></p>'
@@ -700,9 +703,38 @@ def test_mkdocs_hooks_add_pdf_download_attributes_and_on_page_content() -> None:
 
     assert '<a href="pdf/ASD-STF100_ISSUE1.pdf" download>Direct</a>' in rendered
     assert '<a class="md-button" href="../../pdf/ASD-STF100_ISSUE1.pdf#page=2" download>Nested</a>' in rendered
+    assert '<a title="download file" href="pdf/ASD-STF100_ISSUE1.pdf?v=1" download>TitleWord</a>' in rendered
     assert rendered.count('href="pdf/ASD-STF100_ISSUE1.pdf" download') == 2
     assert '<a href="https://example.com/pdf/external.pdf">External</a>' in rendered
     assert '<a href="03-reference/cli-et-codes-retour/">HTML page</a>' in rendered
+
+
+def test_discover_dist_pdfs_rejects_symlinks_and_outside_targets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Verify discover_dist_pdfs excludes symlinks pointing outside dist/."""
+    hooks = _load_script_module("mkdocs_hooks", HOOKS_SCRIPT_PATH)
+    dist_dir = tmp_path / "dist"
+    dist_dir.mkdir()
+    real_pdf = dist_dir / "valid.pdf"
+    real_pdf.write_bytes(b"%PDF-1.4\n")
+    secret_file = tmp_path / "secret.txt"
+    secret_file.write_text("secret", encoding="utf-8")
+    symlink_pdf = dist_dir / "leak.pdf"
+    try:
+        symlink_pdf.symlink_to(secret_file)
+    except OSError:
+        symlink_pdf.write_bytes(b"%PDF-1.4\n")
+        orig_is_symlink = Path.is_symlink
+        monkeypatch.setattr(
+            Path,
+            "is_symlink",
+            lambda self: self.name == "leak.pdf" or orig_is_symlink(self),
+        )
+
+    discovered = [p.name for p in hooks.discover_dist_pdfs(tmp_path)]
+    assert discovered == ["valid.pdf"]
 
 
 def test_mkdocs_hooks_importable_without_mkdocs_or_pathspec(

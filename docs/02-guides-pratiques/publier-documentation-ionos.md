@@ -28,7 +28,7 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
    - `IONOS_FTP_USERNAME` : identifiant du compte SFTP IONOS.
    - `IONOS_FTP_PASSWORD` : mot de passe du compte SFTP.
    - `IONOS_FTP_PORT` : numéro de port `22`.
-   - `IONOS_REMOTE_PATH` : dossier distant cible configuré sur IONOS (par exemple `asd-stf100.ligthpath.fr`).
+   - `IONOS_REMOTE_PATH` : dossier distant cible configuré sur IONOS.
 
 3. Vérifiez que le dossier distant configuré dans `IONOS_REMOTE_PATH` existe sur IONOS.
 4. Vérifiez la synchronisation des fichiers générés depuis la source JSON :

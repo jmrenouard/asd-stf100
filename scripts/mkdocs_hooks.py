@@ -53,21 +53,33 @@ _HTML_ATTR_RE = re.compile(
     re.IGNORECASE,
 )
 _PDF_DOWNLOAD_LINK_RE = re.compile(
-    r"""<a\b(?P<before>[^>]*?)\bhref=(?P<q>["'])(?P<href>(?:\.\./)*pdf/[^"'#?]+\.pdf(?:#[^"']*)?)(?P=q)(?P<after>[^>]*)>""",
+    r"""<a\b(?P<before>[^>]*?)\bhref=(?P<q>["'])(?P<href>(?:\.\./)*pdf/[^"'#?]+\.pdf(?:\?[^"'#]*)?(?:#[^"']*)?)(?P=q)(?P<after>[^>]*)>""",
     re.IGNORECASE,
 )
-_DOWNLOAD_ATTR_RE = re.compile(r"(?<![-\w])download(?:\s*=|\b)", re.IGNORECASE)
+_DOWNLOAD_ATTR_RE = re.compile(r"(?:^|\s)download(?:\s|$)", re.IGNORECASE)
+_ATTR_VALUE_RE = re.compile(r"""=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+)""")
 
 
 def discover_dist_pdfs(repo_root: Path) -> list[Path]:
-    """Discover distributable `*.pdf` files inside `repo_root / 'dist'` sorted by name."""
+    """Discover non-symlink `*.pdf` files inside `repo_root / 'dist'` sorted by name."""
     dist_dir = Path(repo_root) / "dist"
     if not dist_dir.is_dir():
         return []
-    return sorted(
-        (path for path in dist_dir.iterdir() if path.is_file() and path.suffix.lower() == ".pdf"),
-        key=lambda path: path.name,
-    )
+    resolved_dist = dist_dir.resolve()
+    pdfs: list[Path] = []
+    for path in dist_dir.iterdir():
+        if path.is_symlink() or path.suffix.lower() != ".pdf":
+            continue
+        resolved = path.resolve()
+        if resolved.is_file() and resolved.is_relative_to(resolved_dist):
+            pdfs.append(path)
+    return sorted(pdfs, key=lambda path: path.name)
+
+
+def _has_download_attribute(attrs: str) -> bool:
+    """Return True if an anchor's unquoted attribute list defines `download`."""
+    stripped_values = _ATTR_VALUE_RE.sub("", attrs)
+    return bool(_DOWNLOAD_ATTR_RE.search(stripped_values))
 
 
 def add_pdf_download_attributes(html_content: str) -> str:
@@ -76,7 +88,7 @@ def add_pdf_download_attributes(html_content: str) -> str:
     def _inject_download(match: re.Match[str]) -> str:
         before = match.group("before")
         after = match.group("after")
-        if _DOWNLOAD_ATTR_RE.search(before) or _DOWNLOAD_ATTR_RE.search(after):
+        if _has_download_attribute(before) or _has_download_attribute(after):
             return match.group(0)
         q = match.group("q")
         href = match.group("href")
@@ -309,7 +321,9 @@ def _resolve_target(
 
     path_part, sep, frag = raw_url.partition("#")
     anchor = f"{sep}{frag}" if sep else ""
-    if not path_part:
+    path_only, q_sep, query_part = path_part.partition("?")
+    query = f"{q_sep}{query_part}" if q_sep else ""
+    if not path_only:
         return raw_url, False
 
     norm_src = page_src_path.replace("\\", "/").lstrip("/")
@@ -318,11 +332,11 @@ def _resolve_target(
         if norm_src in VIRTUAL_DOCS
         else posixpath.dirname(f"docs/{norm_src}")
     )
-    had_trailing_slash = path_part.endswith("/")
+    had_trailing_slash = path_only.endswith("/")
     repo_rel = (
-        posixpath.normpath(posixpath.join(src_dir, path_part))
+        posixpath.normpath(posixpath.join(src_dir, path_only))
         if src_dir
-        else posixpath.normpath(path_part)
+        else posixpath.normpath(path_only)
     )
 
     if _EXCLUDED_TARGET_RE.search(repo_rel) or _EXCLUDED_TARGET_RE.search(path_part):
@@ -378,12 +392,12 @@ def _resolve_target(
             else (repo_root is not None and (repo_root / repo_rel).is_file())
         )
         if is_hosted:
-            return f"{prefix}{PDF_OUTPUT_DIR}/{pdf_name}{anchor}", False
+            return f"{prefix}{PDF_OUTPUT_DIR}/{pdf_name}{query}{anchor}", False
 
     is_dir_target = had_trailing_slash or (repo_root is not None and (repo_root / repo_rel).is_dir())
     kind = "tree" if is_dir_target else "blob"
     trailing = "/" if had_trailing_slash and not repo_rel.endswith("/") else ""
-    return f"{clean_repo}/{kind}/{ref}/{repo_rel}{trailing}{anchor}", False
+    return f"{clean_repo}/{kind}/{ref}/{repo_rel}{trailing}{query}{anchor}", False
 
 
 def _rewrite_html_attributes(
