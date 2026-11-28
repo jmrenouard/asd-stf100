@@ -235,6 +235,9 @@ def test_mkdocs_yml_configuration_and_portal_assets() -> None:
     explications_paths = _flatten_nav_paths(_find_nav_section(nav, "Explications"))
     assert "04-explications/adr-002-publication-mkdocs-versionnee.md" in explications_paths
 
+    reference_paths = _flatten_nav_paths(_find_nav_section(nav, "Référence"))
+    assert "03-reference/telechargements-pdf.md" in reference_paths
+
     governance_paths = _flatten_nav_paths(_find_nav_section(nav, "Versions et gouvernance"))
     for virtual_doc in ("overview.md", "CHANGELOG.md", "CONTRIBUTING.md", "NOTICE.md"):
         assert virtual_doc in governance_paths
@@ -245,6 +248,7 @@ def test_mkdocs_yml_configuration_and_portal_assets() -> None:
     assert logo_svg.is_file()
     assert "<svg" in logo_svg.read_text(encoding="utf-8").lower()
     assert (REPO_ROOT / "docs" / "02-guides-pratiques" / "publier-documentation-ionos.md").is_file()
+    assert (REPO_ROOT / "docs" / "03-reference" / "telechargements-pdf.md").is_file()
     assert (REPO_ROOT / "docs" / "04-explications" / "adr-002-publication-mkdocs-versionnee.md").is_file()
 
 
@@ -384,6 +388,24 @@ def test_mkdocs_hooks_rewrite_relative_links_virtual_html_and_exclusions() -> No
     assert "](NOTICE.md)" in rewritten_contrib
     assert f"]({REPO_GITHUB_URL}/blob/v1.0.0/LICENSE)" in rewritten_contrib
 
+    rewritten_hosted_pdf = hooks.rewrite_relative_links(
+        "- [PDF](dist/ASD-STF100_ISSUE1.pdf)\n"
+        "- [PDFQuery](dist/ASD-STF100_ISSUE1.pdf?download=1#page=2)\n",
+        page_src_path="overview.md",
+        ref="v1.0.0",
+        available_pdfs=["ASD-STF100_ISSUE1.pdf"],
+    )
+    assert "](pdf/ASD-STF100_ISSUE1.pdf)" in rewritten_hosted_pdf
+    assert "](pdf/ASD-STF100_ISSUE1.pdf?download=1#page=2)" in rewritten_hosted_pdf
+
+    rewritten_missing_pdf = hooks.rewrite_relative_links(
+        "- [PDF](dist/ASD-STF100_ISSUE1.pdf)\n",
+        page_src_path="overview.md",
+        ref="v1.0.0",
+        available_pdfs=[],
+    )
+    assert f"]({REPO_GITHUB_URL}/blob/v1.0.0/dist/ASD-STF100_ISSUE1.pdf)" in rewritten_missing_pdf
+
 
 def test_mkdocs_hooks_diataxis_depth_links_and_historical_fallbacks(tmp_path: Path) -> None:
     """Verify depth-1/depth-2 Diataxis rewriting and historical fallbacks when FR quadrants are absent."""
@@ -414,6 +436,14 @@ def test_mkdocs_hooks_diataxis_depth_links_and_historical_fallbacks(tmp_path: Pa
     assert f"]({REPO_GITHUB_URL}/blob/main/LICENSE)" in rewritten_d1
     assert f"]({REPO_GITHUB_URL}/blob/main/dist/ASD-STF100_ISSUE1.pdf)" in rewritten_d1
     assert f"]({REPO_GITHUB_URL}/tree/main/skills/)" in rewritten_d1
+
+    rewritten_d1_hosted = hooks.rewrite_relative_links(
+        "- [PDF](../../dist/ASD-STF100_ISSUE1.pdf)\n",
+        page_src_path="03-reference/telechargements-pdf.md",
+        ref="main",
+        available_pdfs=["ASD-STF100_ISSUE1.pdf"],
+    )
+    assert "](../pdf/ASD-STF100_ISSUE1.pdf)" in rewritten_d1_hosted
 
     depth2_md = (
         "- [README](../../../README.md)\n"
@@ -625,6 +655,9 @@ def test_mkdocs_hooks_on_files_excludes_secrets_and_injects_virtual_docs(tmp_pat
     (docs_dir / "run.log").write_text("log", encoding="utf-8")
     for root_file in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "NOTICE.md"):
         (tmp_path / root_file).write_text(f"# {root_file}\n", encoding="utf-8")
+    dist_dir = tmp_path / "dist"
+    dist_dir.mkdir()
+    (dist_dir / "ASD-STF100_ISSUE1.pdf").write_bytes(b"%PDF-1.4\n%test\n")
 
     cfg = _AttrDict(
         {
@@ -651,6 +684,57 @@ def test_mkdocs_hooks_on_files_excludes_secrets_and_injects_virtual_docs(tmp_pat
     assert "run.log" not in uris
     for virtual_uri in ("overview.md", "CHANGELOG.md", "CONTRIBUTING.md", "NOTICE.md"):
         assert virtual_uri in uris
+    assert "pdf/ASD-STF100_ISSUE1.pdf" in uris
+
+
+def test_mkdocs_hooks_add_pdf_download_attributes_and_on_page_content() -> None:
+    """Verify local pdf/*.pdf links receive download attribute while external/non-PDF links stay unchanged."""
+    hooks = _load_script_module("mkdocs_hooks", HOOKS_SCRIPT_PATH)
+
+    html_input = (
+        '<p><a href="pdf/ASD-STF100_ISSUE1.pdf">Direct</a> '
+        '<a class="md-button" href="../../pdf/ASD-STF100_ISSUE1.pdf#page=2">Nested</a> '
+        '<a title="download file" href="pdf/ASD-STF100_ISSUE1.pdf?v=1">TitleWord</a> '
+        '<a href="pdf/ASD-STF100_ISSUE1.pdf" download>Already</a> '
+        '<a href="https://example.com/pdf/external.pdf">External</a> '
+        '<a href="03-reference/cli-et-codes-retour/">HTML page</a></p>'
+    )
+    rendered = hooks.on_page_content(html_input, None, None, None)
+
+    assert '<a href="pdf/ASD-STF100_ISSUE1.pdf" download>Direct</a>' in rendered
+    assert '<a class="md-button" href="../../pdf/ASD-STF100_ISSUE1.pdf#page=2" download>Nested</a>' in rendered
+    assert '<a title="download file" href="pdf/ASD-STF100_ISSUE1.pdf?v=1" download>TitleWord</a>' in rendered
+    assert rendered.count('href="pdf/ASD-STF100_ISSUE1.pdf" download') == 2
+    assert '<a href="https://example.com/pdf/external.pdf">External</a>' in rendered
+    assert '<a href="03-reference/cli-et-codes-retour/">HTML page</a>' in rendered
+
+
+def test_discover_dist_pdfs_rejects_symlinks_and_outside_targets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Verify discover_dist_pdfs excludes symlinks pointing outside dist/."""
+    hooks = _load_script_module("mkdocs_hooks", HOOKS_SCRIPT_PATH)
+    dist_dir = tmp_path / "dist"
+    dist_dir.mkdir()
+    real_pdf = dist_dir / "valid.pdf"
+    real_pdf.write_bytes(b"%PDF-1.4\n")
+    secret_file = tmp_path / "secret.txt"
+    secret_file.write_text("secret", encoding="utf-8")
+    symlink_pdf = dist_dir / "leak.pdf"
+    try:
+        symlink_pdf.symlink_to(secret_file)
+    except OSError:
+        symlink_pdf.write_bytes(b"%PDF-1.4\n")
+        orig_is_symlink = Path.is_symlink
+        monkeypatch.setattr(
+            Path,
+            "is_symlink",
+            lambda self: self.name == "leak.pdf" or orig_is_symlink(self),
+        )
+
+    discovered = [p.name for p in hooks.discover_dist_pdfs(tmp_path)]
+    assert discovered == ["valid.pdf"]
 
 
 def test_mkdocs_hooks_importable_without_mkdocs_or_pathspec(
@@ -763,6 +847,7 @@ def test_build_versioned_docs_render_htaccess_and_redirect_html() -> None:
     htaccess = builder.render_htaccess("v1.0.0", main_version="main")
     assert "Options -Indexes" in htaccess
     assert "DirectoryIndex index.html" in htaccess
+    assert "AddType application/pdf .pdf" in htaccess
     assert "RewriteEngine On" in htaccess
     assert "RewriteBase /" in htaccess
     assert "X-Content-Type-Options" in htaccess
@@ -840,9 +925,24 @@ def test_build_versioned_docs_end_to_end_worktree(tmp_path: Path) -> None:
         out_dir / "main" / "CHANGELOG" / "index.html",
         out_dir / "main" / "CONTRIBUTING" / "index.html",
         out_dir / "main" / "NOTICE" / "index.html",
+        out_dir / "main" / "03-reference" / "telechargements-pdf" / "index.html",
+        out_dir / "main" / "pdf" / "ASD-STF100_ISSUE1.pdf",
     ]
     for path in expected_files:
         assert path.is_file(), f"Expected built artifact missing: {path}"
+
+    assert (out_dir / "main" / "pdf" / "ASD-STF100_ISSUE1.pdf").read_bytes().startswith(b"%PDF-")
+    for html_page, expected_href in (
+        (out_dir / "main" / "index.html", 'href="pdf/ASD-STF100_ISSUE1.pdf"'),
+        (out_dir / "main" / "overview" / "index.html", 'href="../pdf/ASD-STF100_ISSUE1.pdf"'),
+        (
+            out_dir / "main" / "03-reference" / "telechargements-pdf" / "index.html",
+            'href="../../pdf/ASD-STF100_ISSUE1.pdf"',
+        ),
+    ):
+        page_text = html_page.read_text(encoding="utf-8")
+        assert expected_href in page_text, f"Missing PDF href {expected_href} in {html_page}"
+        assert "download" in page_text
 
     manifest = json.loads((out_dir / "versions.json").read_text(encoding="utf-8"))
     assert isinstance(manifest, list) and len(manifest) >= 1
@@ -861,6 +961,7 @@ def test_build_versioned_docs_end_to_end_worktree(tmp_path: Path) -> None:
         assert "latest" in by_version[newest_tag]["aliases"]
         assert "dev" in by_version["main"]["aliases"]
         assert (out_dir / newest_tag / "index.html").is_file()
+        assert (out_dir / newest_tag / "pdf" / "ASD-STF100_ISSUE1.pdf").is_file()
         assert f"/{newest_tag}/$1" in htaccess_text
 
     leaked_sensitive = _find_private_files(out_dir)
@@ -880,6 +981,8 @@ def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_pat
     (synth_repo / "scripts").mkdir()
     shutil.copy2(HOOKS_SCRIPT_PATH, synth_repo / "scripts" / "mkdocs_hooks.py")
     shutil.copytree(REPO_ROOT / "docs", synth_repo / "docs")
+    (synth_repo / "dist").mkdir()
+    shutil.copy2(REPO_ROOT / "dist" / "ASD-STF100_ISSUE1.pdf", synth_repo / "dist" / "ASD-STF100_ISSUE1.pdf")
     for root_file in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "NOTICE.md", "LICENSE"):
         shutil.copy2(REPO_ROOT / root_file, synth_repo / root_file)
 
@@ -936,8 +1039,11 @@ def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_pat
         "index.html",
         ".htaccess",
         "v1.0.0/index.html",
+        "v1.0.0/pdf/ASD-STF100_ISSUE1.pdf",
         "v1.1.0/index.html",
+        "v1.1.0/pdf/ASD-STF100_ISSUE1.pdf",
         "main/index.html",
+        "main/pdf/ASD-STF100_ISSUE1.pdf",
         "main/stylesheets/extra.css",
         "main/assets/logo.svg",
         "latest/index.html",
@@ -990,11 +1096,13 @@ def test_docs_publish_workflow_triggers_permissions_build_and_sftp_deploy() -> N
         "CHANGELOG.md",
         "CONTRIBUTING.md",
         "NOTICE.md",
+        "dist/*.pdf",
         "requirements-docs.txt",
         ".vale.ini",
         ".markdownlint.json",
         "scripts/mkdocs_hooks.py",
         "scripts/build_versioned_docs.py",
+        "scripts/build_pdf.py",
         ".github/workflows/docs-ci.yml",
         ".github/workflows/docs-publish.yml",
         "tests/test_diataxis_fr.py",
@@ -1065,6 +1173,7 @@ def test_docs_publish_workflow_triggers_permissions_build_and_sftp_deploy() -> N
         "WORKTREE",
         "site_dist/versions.json",
         "site_dist/.htaccess",
+        "site_dist/main/pdf/ASD-STF100_ISSUE1.pdf",
     ):
         assert expected_cmd in build_run_script
 
@@ -1117,6 +1226,8 @@ def test_docs_publish_workflow_triggers_permissions_build_and_sftp_deploy() -> N
     assert f"{BASE_PUBLIC_URL}/versions.json" in deploy_run_script
     assert f"{BASE_PUBLIC_URL}/latest/" in deploy_run_script
     assert f"{BASE_PUBLIC_URL}/main/" in deploy_run_script
+    assert f"{BASE_PUBLIC_URL}/latest/pdf/ASD-STF100_ISSUE1.pdf" in deploy_run_script
+    assert f"{BASE_PUBLIC_URL}/main/pdf/ASD-STF100_ISSUE1.pdf" in deploy_run_script
 
     for unsafe_pattern in (
         "chmod 777",

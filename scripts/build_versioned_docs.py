@@ -128,6 +128,7 @@ def render_htaccess(latest_version: str, main_version: str = "main") -> str:
     return f"""# ASD-STF100 Versioned Documentation Apache Configuration (IONOS)
 Options -Indexes -MultiViews
 DirectoryIndex index.html
+AddType application/pdf .pdf
 ErrorDocument 404 /{clean_latest}/404.html
 
 <IfModule mod_deflate.c>

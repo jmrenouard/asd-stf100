@@ -11,12 +11,14 @@ on:
       - "CONTRIBUTING.md"
       - "NOTICE.md"
       - "spec/*.json"
+      - "dist/*.pdf"
       - "requirements-docs.txt"
       - ".vale.ini"
       - ".vale/**"
       - ".markdownlint.json"
       - "scripts/mkdocs_hooks.py"
       - "scripts/build_versioned_docs.py"
+      - "scripts/build_pdf.py"
       - ".github/workflows/docs-ci.yml"
       - ".github/workflows/docs-publish.yml"
       - "tests/test_diataxis_fr.py"
@@ -31,12 +33,14 @@ on:
       - "CONTRIBUTING.md"
       - "NOTICE.md"
       - "spec/*.json"
+      - "dist/*.pdf"
       - "requirements-docs.txt"
       - ".vale.ini"
       - ".vale/**"
       - ".markdownlint.json"
       - "scripts/mkdocs_hooks.py"
       - "scripts/build_versioned_docs.py"
+      - "scripts/build_pdf.py"
       - ".github/workflows/docs-ci.yml"
       - ".github/workflows/docs-publish.yml"
       - "tests/test_diataxis_fr.py"
@@ -112,12 +116,17 @@ jobs:
             site_dist/index.html \
             site_dist/.htaccess \
             site_dist/main/index.html \
+            site_dist/main/pdf/ASD-STF100_ISSUE1.pdf \
             site_dist/latest/index.html; do
             if [ ! -f "$required_file" ]; then
               echo "Missing required built documentation file: $required_file" >&2
               exit 1
             fi
           done
+          if ! head -c 5 site_dist/main/pdf/ASD-STF100_ISSUE1.pdf | grep -q '^%PDF-'; then
+            echo "Invalid PDF header in site_dist/main/pdf/ASD-STF100_ISSUE1.pdf" >&2
+            exit 1
+          fi
           PRIVATE_FILES=$(find site_dist \( -iname "*.kdbx" -o -iname "*.keyx" -o -iname "*.log" -o -iname ".env*" \) -print)
           if [ -n "$PRIVATE_FILES" ]; then
             echo "Forbidden private files detected in site_dist:" >&2
@@ -138,6 +147,9 @@ jobs:
     needs: verify-and-build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: docs-publish-ionos-deploy
+      cancel-in-progress: false
     if: github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)
 
     steps:
@@ -187,3 +199,5 @@ jobs:
           curl -fsSL https://asd-stf100.lightpath.fr/versions.json | grep -q '"version"'
           curl -fsSLI https://asd-stf100.lightpath.fr/latest/
           curl -fsSLI https://asd-stf100.lightpath.fr/main/
+          curl -fsSLI https://asd-stf100.lightpath.fr/latest/pdf/ASD-STF100_ISSUE1.pdf | grep -iE '^content-type:[[:space:]]*application/pdf'
+          curl -fsSLI https://asd-stf100.lightpath.fr/main/pdf/ASD-STF100_ISSUE1.pdf | grep -iE '^content-type:[[:space:]]*application/pdf'

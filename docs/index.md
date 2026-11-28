@@ -23,5 +23,6 @@ sans dépendance externe, une boîte à outils **Diátaxis (FR) / Docs-as-Code**
 - **Créer une arborescence :**
   [Initialiser une documentation Diátaxis FR](01-tutoriels/02-initialiser-doc-diataxis-fr.md)
 - **Consulter les 53 règles :** [Règles de rédaction](03-reference/regles-redaction.md)
+- **Télécharger la spécification PDF :** [ASD-STF100_ISSUE1.pdf (A4)](../dist/ASD-STF100_ISSUE1.pdf) et [Téléchargements PDF](03-reference/telechargements-pdf.md)
 - **Comprendre la méthode :**
   [Méthodologie Diátaxis et Docs-as-Code](04-explications/methodologie-diataxis-et-docs-as-code.md)
