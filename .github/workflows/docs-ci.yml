@@ -12,6 +12,11 @@ on:
       - ".markdownlint.json"
       - "requirements-docs.txt"
       - "scripts/mkdocs_hooks.py"
+      - "scripts/build_versioned_docs.py"
+      - "scripts/sync_docs.py"
+      - "spec/*.json"
+      - "dist/*.pdf"
+      - "README.md"
       - ".github/workflows/docs-ci.yml"
       - "src/asd_stf100/**"
   pull_request:
@@ -23,8 +28,16 @@ on:
       - ".markdownlint.json"
       - "requirements-docs.txt"
       - "scripts/mkdocs_hooks.py"
+      - "scripts/build_versioned_docs.py"
+      - "scripts/sync_docs.py"
+      - "spec/*.json"
+      - "dist/*.pdf"
+      - "README.md"
       - ".github/workflows/docs-ci.yml"
       - "src/asd_stf100/**"
+
+permissions:
+  contents: read
 
 jobs:
   docs-quality:
@@ -32,10 +45,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -48,14 +61,14 @@ jobs:
         run: python -m asd_stf100.diataxis_check_fr docs --strict --check-stf
 
       - name: Run markdownlint
-        uses: DavidAnson/markdownlint-cli2-action@v19
+        uses: DavidAnson/markdownlint-cli2-action@05f32210e84442804257b2a6f20b273450ec8265 # v19
         with:
           globs: |
             docs/**/*.md
           config: .markdownlint.json
 
       - name: Run Vale French STF100 checks
-        uses: errata-ai/vale-action@v2
+        uses: errata-ai/vale-action@85f9f7f2c5f449ac0ae5b66662961bae3f77ca6a # v2
         with:
           files: docs/02-guides-pratiques
           fail_on_error: true
