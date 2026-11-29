@@ -1,7 +1,8 @@
 # Générer le PDF de spécification
 
-Consultez les [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
-pour la syntaxe exacte des scripts.
+Consultez les
+[Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md) pour la
+syntaxe exacte des scripts.
 
 ## Prérequis
 
@@ -15,7 +16,8 @@ pour la syntaxe exacte des scripts.
 
 ## Consignes de sécurité
 
-**ATTENTION :** Exécutez toujours `sync_docs.py --check` avant de compiler le PDF final.
+**ATTENTION :** Exécutez toujours `sync_docs.py --check` avant de compiler le
+PDF final.
 Des données désynchronisées créent un écart entre le PDF et le Markdown.
 
 ## Étapes
@@ -48,7 +50,8 @@ Des données désynchronisées créent un écart entre le PDF et le Markdown.
 
 ## Retour arrière
 
-1. Si le nouveau PDF présente un défaut visuel, restaurez la version précédente :
+1. Si le nouveau PDF présente un défaut visuel, restaurez la version
+   précédente :
 
    ```bash
    git checkout -- dist/ASD-STF100_ISSUE1.pdf
@@ -58,7 +61,11 @@ Des données désynchronisées créent un écart entre le PDF et le Markdown.
 
 ## Documentation associée
 
-- Catalogue des fichiers PDF publiés : [Téléchargements PDF](../03-reference/telechargements-pdf.md)
-- Spécification compilée actuelle : [ASD-STF100_ISSUE1.pdf](../../dist/ASD-STF100_ISSUE1.pdf)
-- Référence des commandes : [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
-- Décision technique : [ADR-001 — Adaptation française](../04-explications/adr-001-adaptation-francaise.md)
+- Catalogue des fichiers PDF publiés :
+  [Téléchargements PDF](../03-reference/telechargements-pdf.md)
+- Spécification compilée actuelle :
+  [ASD-STF100_ISSUE1.pdf](../../dist/ASD-STF100_ISSUE1.pdf)
+- Référence des commandes :
+  [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
+- Décision technique :
+  [ADR-001 Adaptation](../04-explications/adr-001-adaptation-francaise.md)

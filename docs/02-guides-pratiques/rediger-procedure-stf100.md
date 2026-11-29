@@ -29,7 +29,8 @@ Une suppression directe entraîne une perte de contenu.
 11. Gardez le même terme technique français pour chaque élément.
 12. Ajoutez une section de vérification et une section de retour arrière.
 
-**NOTE :** Le texte descriptif et les notes acceptent jusqu'à 25 mots par phrase.
+**NOTE :** Le texte descriptif et les notes acceptent jusqu'à 25 mots par
+phrase.
 
 ## Vérification
 
@@ -40,11 +41,13 @@ Une suppression directe entraîne une perte de contenu.
    ```
 
 2. Vérifiez que le résultat affiche zéro erreur bloquante.
-3. Si une erreur apparaît, corrigez la ligne signalée et exécutez de nouveau la commande.
+3. Si une erreur apparaît, corrigez la ligne signalée et exécutez de nouveau la
+   commande.
 
 ## Retour arrière
 
-1. Si la réécriture casse le sens technique, restaurez le brouillon de sauvegarde :
+1. Si la réécriture casse le sens technique, restaurez le brouillon de
+   sauvegarde :
 
    ```bash
    cp <fichier>.bak docs/02-guides-pratiques/<fichier>.md
@@ -54,5 +57,7 @@ Une suppression directe entraîne une perte de contenu.
 
 ## Documentation associée
 
-- Règles complètes : [Règles de rédaction](../03-reference/regles-redaction.md)
-- Fondements de la norme : [Principes fondamentaux d'ASD-STF100](../04-explications/principes-asd-stf100.md)
+- Règles complètes :
+  [Règles de rédaction](../03-reference/regles-redaction.md)
+- Fondements de la norme :
+  [Principes ASD-STF100](../04-explications/principes-asd-stf100.md)

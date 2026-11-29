@@ -51,3 +51,12 @@ appliquée aux projets logiciels et d'infrastructure.
 | ADR (`04-explications/`) | Pied de page : paramètres exacts | `../03-reference/...` |
 | Matrice d'erreurs (`03-reference/`) | Colonne remédiation : runbook dédié | `../02-guides-pratiques/...` |
 | Tutoriel (`01-tutoriels/`) | Prochaines étapes : les 3 autres quadrants | `../02-guides-pratiques/index.md`, `../03-reference/index.md`, `../04-explications/index.md` |
+
+## Guides et explications associés
+
+- Migrer une documentation :
+  [Migrer la doc](../02-guides-pratiques/migrer-documentation-diataxis.md)
+- Configurer la chaîne CI :
+  [Configurer la CI](../02-guides-pratiques/configurer-ci-docs-as-code.md)
+- Comprendre les quadrants :
+  [Guide Diátaxis](../04-explications/methodologie-diataxis-et-docs-as-code.md)

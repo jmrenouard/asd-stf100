@@ -1,9 +1,11 @@
 # Tutoriel : Démarrage rapide avec ASD-STF100
 
-> **Objectif pédagogique :** Installer `asd-stf100` dans un environnement virtuel isolé,
-> lancer `stf-check` sur une procédure non conforme puis obtenir zéro erreur.
+> **Objectif pédagogique :** Installer `asd-stf100` dans un environnement
+> virtuel isolé, lancer `stf-check` sur une procédure non conforme puis
+> obtenir zéro erreur.
 >
-> **Avertissement d'environnement :** Exécutez ces commandes uniquement dans un répertoire temporaire local.
+> **Avertissement d'environnement :** Exécutez ces commandes uniquement dans un
+> répertoire temporaire local.
 
 ## Prérequis
 
@@ -23,7 +25,8 @@ Vérifiez que votre poste dispose des éléments suivants :
 
 ## Étape 1 : Installer le paquet en environnement isolé
 
-Créez un répertoire d'essai, clonez le dépôt et installez le paquet en mode éditable :
+Créez un répertoire d'essai, clonez le dépôt et installez le paquet en mode
+éditable :
 
 ```bash
 mkdir -p ~/stf100-bac-a-sable && cd ~/stf100-bac-a-sable
@@ -37,13 +40,14 @@ pip install -e .
 Résultat attendu :
 
 ```text
-Successfully installed asd-stf100-1.0.0
+Successfully installed asd-stf100-1.0.1
 ```
 
 ## Étape 2 : Analyser un exemple non conforme
 
-Créez un fichier temporaire `/tmp/procedure_test.md` contenant des écarts typiques
-(modal interdit, point-virgule, phrase trop longue et voix passive avec agent) :
+Créez un fichier temporaire `/tmp/procedure_test.md` contenant des écarts
+typiques (modal interdit, point-virgule, phrase trop longue et voix passive
+avec agent) :
 
 ```markdown
 # Procédure de test
@@ -78,7 +82,8 @@ Result: 5 errors, 3 warnings.
 
 ## Étape 3 : Réécrire et valider en ASD-STF100
 
-Remplacez le contenu de `/tmp/procedure_test.md` par une consigne directe et courte :
+Remplacez le contenu de `/tmp/procedure_test.md` par une consigne directe et
+courte :
 
 ```markdown
 # Procédure de test
@@ -115,6 +120,9 @@ rm -rf ~/stf100-bac-a-sable /tmp/procedure_test.md
 
 ## Prochaines étapes
 
-- Rédiger un vrai guide opérationnel : [Guides pratiques](../02-guides-pratiques/index.md)
-- Parcourir les 53 règles et le dictionnaire : [Référence](../03-reference/index.md)
-- Comprendre les choix de conception : [Explications](../04-explications/index.md)
+- Rédiger un vrai guide opérationnel :
+  [Guides pratiques](../02-guides-pratiques/index.md)
+- Parcourir les 53 règles et le dictionnaire :
+  [Référence](../03-reference/index.md)
+- Comprendre les choix de conception :
+  [Explications](../04-explications/index.md)

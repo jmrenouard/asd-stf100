@@ -1,7 +1,8 @@
 # Tutoriel : Initialiser une documentation Diátaxis FR
 
-> **Objectif pédagogique :** Générer une arborescence documentaire française complète avec
-> `diataxis-fr-scaffold`, ajouter un runbook conforme et valider avec `diataxis-fr-check`.
+> **Objectif pédagogique :** Générer une arborescence documentaire française
+> complète avec `diataxis-fr-scaffold`, ajouter un runbook conforme et valider
+> avec `diataxis-fr-check`.
 >
 > **Avertissement d'environnement :** Travaillez dans un dossier temporaire vide
 > pour éviter de modifier un dépôt existant.
@@ -23,7 +24,8 @@ Vérifiez la présence de ces éléments :
 
 ## Étape 1 : Prévisualiser puis générer l'arborescence
 
-Prévisualisez d'abord les opérations sans écrire sur le disque grâce à `--dry-run` :
+Prévisualisez d'abord les opérations sans écrire sur le disque grâce à
+`--dry-run` :
 
 ```bash
 mkdir -p ~/demo-diataxis-fr
@@ -47,7 +49,8 @@ diataxis-fr-scaffold ~/demo-diataxis-fr --profile infra --with-ci
 
 ## Étape 2 : Ajouter un runbook dans `02-guides-pratiques/`
 
-Créez le fichier `~/demo-diataxis-fr/docs/02-guides-pratiques/exploitation/verifier-service.md` :
+Créez le fichier
+`~/demo-diataxis-fr/docs/02-guides-pratiques/exploitation/verifier-service.md` :
 
 ```markdown
 # Vérifier le service applicatif
@@ -96,7 +99,9 @@ rm -rf ~/demo-diataxis-fr
 
 ## Prochaines étapes
 
-- Configurer la CI : [Configurer la CI Docs-as-Code](../02-guides-pratiques/configurer-ci-docs-as-code.md)
-- Consulter les options CLI : [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
+- Configurer la CI :
+  [Configurer la CI](../02-guides-pratiques/configurer-ci-docs-as-code.md)
+- Consulter les options CLI :
+  [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
 - Comprendre les 4 quadrants :
-  [Méthodologie Diátaxis et Docs-as-Code](../04-explications/methodologie-diataxis-et-docs-as-code.md)
+  [Guide Diátaxis](../04-explications/methodologie-diataxis-et-docs-as-code.md)
