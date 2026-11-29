@@ -14,6 +14,8 @@ Chaque guide suit strictement la norme **ASD-STF100** en mode procédural.
 
 ## Quadrants associés
 
-- Consulter les 53 règles et les options CLI : [Référence](../03-reference/index.md)
-- Comprendre les principes et les choix d'architecture : [Explications](../04-explications/index.md)
+- Consulter les 53 règles et les options CLI :
+  [Référence](../03-reference/index.md)
+- Comprendre les principes et les choix d'architecture :
+  [Explications](../04-explications/index.md)
 - Retourner à [l'accueil de la documentation](../index.md)

@@ -1,7 +1,8 @@
 # Publier la documentation sur IONOS
 
-Consultez les [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
-pour la syntaxe des outils.
+Consultez les
+[Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md) pour la
+syntaxe des outils.
 
 ## Prérequis
 
@@ -16,7 +17,8 @@ pour la syntaxe des outils.
 
 ## Consignes de sécurité
 
-**ATTENTION :** Stockez les cinq secrets SFTP uniquement dans les secrets GitHub du dépôt.
+**ATTENTION :** Stockez les cinq secrets SFTP uniquement dans les secrets
+GitHub du dépôt.
 Un secret écrit dans un fichier du dépôt expose le serveur distant.
 
 ## Étapes
@@ -26,11 +28,12 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
 
    - `IONOS_FTP_SERVER` : nom d'hôte SFTP IONOS.
    - `IONOS_FTP_USERNAME` : identifiant du compte SFTP IONOS.
-   - `IONOS_FTP_PASSWORD` : mot de passe du compte SFTP.
+   - `IONOS_FTP_PASSWORD` : mot de passe du compte SFTP IONOS.
    - `IONOS_FTP_PORT` : numéro de port `22`.
    - `IONOS_REMOTE_PATH` : dossier distant cible configuré sur IONOS.
 
-3. Vérifiez que le dossier distant configuré dans `IONOS_REMOTE_PATH` existe sur IONOS.
+3. Vérifiez que le dossier distant configuré dans `IONOS_REMOTE_PATH` existe
+   sur IONOS.
 4. Vérifiez la synchronisation des fichiers générés depuis la source JSON :
 
    ```bash
@@ -60,13 +63,16 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
    - `site_dist/dev/index.html`
 
 8. Poussez les modifications vers `main` ou publiez une release SemVer.
-9. Suivez le flux de travail `.github/workflows/docs-publish.yml` sur GitHub Actions.
+9. Suivez le flux de travail `.github/workflows/docs-publish.yml` sur GitHub
+   Actions.
 
 ## Vérification
 
 1. Vérifiez que le flux de travail de publication termine sans erreur.
-2. Vérifiez que `site_dist/` exclut tout fichier `.kdbx`, `.keyx`, `.log` ou `.env*`.
-3. Interrogez le manifeste et les routes sur `https://asd-stf100.lightpath.fr/` :
+2. Vérifiez que `site_dist/` exclut tout fichier `.kdbx`, `.keyx`, `.log` ou
+   `.env*`.
+3. Interrogez le manifeste et les routes sur
+   `https://asd-stf100.lightpath.fr/` :
 
    ```bash
    curl -fsSL https://asd-stf100.lightpath.fr/versions.json
@@ -78,7 +84,10 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
 4. Confirmez que `versions.json` liste chaque version publiée.
 5. Confirmez le code HTTP `200` sur chaque URL cible.
 
-**NOTE :** Si le DNS du sous-domaine reste inactif, la vérification HTTPS finale échoue.
+**NOTE :** Si le DNS du sous-domaine reste inactif, la vérification HTTPS
+finale échoue.
+L'option `delete_remote_files: false` garde les pages supprimées sur IONOS
+jusqu'au nettoyage manuel en SFTP.
 
 ## Retour arrière
 
@@ -89,10 +98,14 @@ Un secret écrit dans un fichier du dépôt expose le serveur distant.
    git push origin main
    ```
 
-2. Exécutez de nouveau `.github/workflows/docs-publish.yml` depuis une révision saine de `main`.
-3. Si une release SemVer contient une erreur, publiez un nouveau tag correctif.
+2. Exécutez de nouveau `.github/workflows/docs-publish.yml` depuis une révision
+   saine de `main`.
+3. Si une release SemVer contient une erreur, publiez un nouveau tag
+   correctif.
 
 ## Documentation associée
 
-- Options des outils : [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
-- Choix d'architecture : [ADR-002 — Publication MkDocs versionnée sur IONOS](../04-explications/adr-002-publication-mkdocs-versionnee.md)
+- Options des outils :
+  [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
+- Choix d'architecture :
+  [ADR-002 IONOS](../04-explications/adr-002-publication-mkdocs-versionnee.md)

@@ -1,6 +1,8 @@
 # Configurer la CI Docs-as-Code
 
-Consultez les [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md) pour les options des outils.
+Consultez les
+[Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md) pour les
+options des outils.
 
 ## Prérequis
 
@@ -10,7 +12,8 @@ Consultez les [Commandes CLI et codes retour](../03-reference/cli-et-codes-retou
 
 ## Consignes de sécurité
 
-**ATTENTION :** Testez la configuration Docs-as-Code localement avant de pousser vers `main`.
+**ATTENTION :** Testez la configuration Docs-as-Code localement avant de
+pousser vers `main`.
 Une règle mal écrite bloque toutes les Pull Requests documentaires.
 
 ## Étapes
@@ -56,5 +59,7 @@ Une règle mal écrite bloque toutes les Pull Requests documentaires.
 
 ## Documentation associée
 
-- Paramètres CLI : [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
-- Architecture CI : [Guide Diátaxis et Docs-as-Code](../04-explications/methodologie-diataxis-et-docs-as-code.md)
+- Paramètres CLI :
+  [Commandes CLI et codes retour](../03-reference/cli-et-codes-retour.md)
+- Architecture CI :
+  [Guide Diátaxis](../04-explications/methodologie-diataxis-et-docs-as-code.md)

@@ -127,6 +127,15 @@ jobs:
             echo "Invalid PDF header in site_dist/main/pdf/ASD-STF100_ISSUE1.pdf" >&2
             exit 1
           fi
+          LATEST_VER=$(python -c "import json; m=json.load(open('site_dist/versions.json', encoding='utf-8')); print(next(e['version'] for e in m if 'latest' in e.get('aliases', [])))")
+          if [ ! -f "site_dist/${LATEST_VER}/pdf/ASD-STF100_ISSUE1.pdf" ]; then
+            echo "Missing required built documentation file: site_dist/${LATEST_VER}/pdf/ASD-STF100_ISSUE1.pdf" >&2
+            exit 1
+          fi
+          if ! head -c 5 "site_dist/${LATEST_VER}/pdf/ASD-STF100_ISSUE1.pdf" | grep -q '^%PDF-'; then
+            echo "Invalid PDF header in site_dist/${LATEST_VER}/pdf/ASD-STF100_ISSUE1.pdf" >&2
+            exit 1
+          fi
           PRIVATE_FILES=$(find site_dist \( -iname "*.kdbx" -o -iname "*.keyx" -o -iname "*.log" -o -iname ".env*" \) -print)
           if [ -n "$PRIVATE_FILES" ]; then
             echo "Forbidden private files detected in site_dist:" >&2
@@ -170,6 +179,7 @@ jobs:
             exit 1
           fi
 
+      # shortcut: Keep delete_remote_files: false to avoid full-tree rm -rf downtime on SFTP-only deploys; retired main/ files are purged manually when needed.
       - name: Upload built documentation site via SFTP
         uses: wlixcc/SFTP-Deploy-Action@a5ccb9c6211a94cc59404f0fdb2a9936a6dfee64 # v1.2.6
         with:

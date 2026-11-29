@@ -1,6 +1,7 @@
 # Migrer une documentation vers Diátaxis
 
-Consultez la [Matrice Diátaxis (FR)](../03-reference/matrice-diataxis-fr.md) avant de classer vos documents.
+Consultez la [Matrice Diátaxis (FR)](../03-reference/matrice-diataxis-fr.md)
+avant de classer vos documents.
 
 ## Prérequis
 
@@ -10,12 +11,14 @@ Consultez la [Matrice Diátaxis (FR)](../03-reference/matrice-diataxis-fr.md) av
 
 ## Consignes de sécurité
 
-**ATTENTION :** Gardez les anciens fichiers jusqu'à la validation des nouveaux liens.
+**ATTENTION :** Gardez les anciens fichiers jusqu'à la validation des nouveaux
+liens.
 Une suppression prématurée casse la navigation du portail documentaire.
 
 ## Étapes
 
-1. Créez l'arborescence Diátaxis dans le projet cible avec `diataxis-fr-scaffold` :
+1. Créez l'arborescence Diátaxis dans le projet cible avec
+   `diataxis-fr-scaffold` :
 
    ```bash
    diataxis-fr-scaffold <repertoire_cible> --profile infra --with-ci
@@ -23,9 +26,12 @@ Une suppression prématurée casse la navigation du portail documentaire.
 
 2. Analysez chaque document source et séparez ses sections par type.
 3. Déplacez les leçons d'apprentissage isolées vers `docs/01-tutoriels/`.
-4. Réécrivez les procédures d'exploitation en **ASD-STF100** dans `docs/02-guides-pratiques/`.
-5. Extrayez les tableaux de paramètres et codes d'erreur vers `docs/03-reference/`.
-6. Déplacez les schémas d'architecture et dossiers ADR vers `docs/04-explications/`.
+4. Réécrivez les procédures d'exploitation en **ASD-STF100** dans
+   `docs/02-guides-pratiques/`.
+5. Extrayez les tableaux de paramètres et codes d'erreur vers
+   `docs/03-reference/`.
+6. Déplacez les schémas d'architecture et dossiers ADR vers
+   `docs/04-explications/`.
 7. Reliez les quatre sections avec des liens relatifs propres.
 8. Mettez à jour les entrées `nav:` dans le fichier `mkdocs.yml`.
 
@@ -52,5 +58,7 @@ Une suppression prématurée casse la navigation du portail documentaire.
 
 ## Documentation associée
 
-- Grille de classement : [Matrice Diátaxis (FR)](../03-reference/matrice-diataxis-fr.md)
-- Guide complet : [Guide Diátaxis et Docs-as-Code](../04-explications/methodologie-diataxis-et-docs-as-code.md)
+- Grille de classement :
+  [Matrice Diátaxis (FR)](../03-reference/matrice-diataxis-fr.md)
+- Guide complet :
+  [Guide Diátaxis](../04-explications/methodologie-diataxis-et-docs-as-code.md)

@@ -19,10 +19,13 @@ le préfixe `/<version>/pdf/` et conserve le fichier servi avec le type MIME
 | :--- | :--- | :--- |
 | `/latest/pdf/ASD-STF100_ISSUE1.pdf` | Dernière release SemVer publiée (redirection vers `/<tag>/pdf/`) | Référence stable pour les lecteurs et audits externes |
 | `/main/pdf/ASD-STF100_ISSUE1.pdf` | Branche `main` (alias `/dev/pdf/ASD-STF100_ISSUE1.pdf`) | Aperçu continu de l'état courant du dépôt |
-| `/<tag>/pdf/ASD-STF100_ISSUE1.pdf` | Snapshot immuable d'une release SemVer (ex. `/v1.0.0/pdf/`) | Traçabilité d'une version figée de la norme |
+| `/<tag>/pdf/ASD-STF100_ISSUE1.pdf` | Snapshot immuable d'une release SemVer (par exemple `/v1.0.0/pdf/`) | Traçabilité d'une version figée de la norme |
 
 ## Références et guides associés
 
-- Options des scripts de compilation : [Commandes CLI et codes retour](cli-et-codes-retour.md)
-- Procédure de compilation locale : [Générer le PDF de spécification](../02-guides-pratiques/generer-pdf-specification.md)
-- Mécanisme d'embarquement versionné : [ADR-002 — Publication MkDocs versionnée sur IONOS](../04-explications/adr-002-publication-mkdocs-versionnee.md)
+- Options des scripts de compilation :
+  [Commandes CLI et codes retour](cli-et-codes-retour.md)
+- Procédure de compilation locale :
+  [Générer le PDF](../02-guides-pratiques/generer-pdf-specification.md)
+- Mécanisme d'embarquement versionné :
+  [ADR-002 IONOS](../04-explications/adr-002-publication-mkdocs-versionnee.md)

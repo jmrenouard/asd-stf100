@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -186,6 +187,7 @@ def test_mkdocs_yml_configuration_and_portal_assets() -> None:
     extra = config.get("extra", {})
     assert extra.get("version", {}).get("provider") == "mike"
     assert extra.get("version", {}).get("default") == "latest"
+    assert extra.get("version", {}).get("alias") is True
 
     extra_css = config.get("extra_css", [])
     assert "stylesheets/extra.css" in extra_css
@@ -203,6 +205,8 @@ def test_mkdocs_yml_configuration_and_portal_assets() -> None:
 
     assert "admonition" in ext_names
     assert "pymdownx.superfences" in ext_names
+    assert "pymdownx.snippets" not in ext_names
+    assert "pymdownx.tabbed" not in ext_names
 
     custom_fences = superfences_cfg.get("custom_fences", [])
     mermaid_fences = [
@@ -214,7 +218,7 @@ def test_mkdocs_yml_configuration_and_portal_assets() -> None:
 
     raw_exclude = config.get("exclude_docs", "")
     exclude_text = "\n".join(raw_exclude) if isinstance(raw_exclude, list) else str(raw_exclude)
-    for pattern in ("*.kdbx", "*.keyx", "*.log", ".env"):
+    for pattern in ("*.kdbx", "*.keyx", "*.log", ".env", "ACTION_LOGBOOK.md", "RCA_REGISTER.md"):
         assert pattern in exclude_text, f"exclude_docs must exclude '{pattern}'"
 
     nav = config.get("nav", [])
@@ -1174,6 +1178,8 @@ def test_docs_publish_workflow_triggers_permissions_build_and_sftp_deploy() -> N
         "site_dist/versions.json",
         "site_dist/.htaccess",
         "site_dist/main/pdf/ASD-STF100_ISSUE1.pdf",
+        "LATEST_VER=",
+        "site_dist/${LATEST_VER}/pdf/ASD-STF100_ISSUE1.pdf",
     ):
         assert expected_cmd in build_run_script
 
@@ -1242,27 +1248,54 @@ def test_docs_publish_workflow_triggers_permissions_build_and_sftp_deploy() -> N
 
 
 def test_docs_ci_workflow_uses_requirements_docs_and_hooks_paths() -> None:
-    """Verify docs-ci.yml pins MkDocs dependencies via requirements-docs.txt and watches hooks/reqs."""
+    """Verify docs-ci.yml and ci.yml enforce least privilege, SHA pinning, and full trigger paths."""
     assert WORKFLOW_CI_PATH.is_file(), ".github/workflows/docs-ci.yml must exist"
     data = yaml.safe_load(WORKFLOW_CI_PATH.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
+    assert data.get("permissions") == {"contents": "read"}
 
     triggers = data.get("on") if "on" in data else data.get(True)
     assert isinstance(triggers, dict)
     for event_name in ("push", "pull_request"):
         paths = triggers[event_name]["paths"]
-        assert "requirements-docs.txt" in paths
-        assert "scripts/mkdocs_hooks.py" in paths
+        for expected_path in (
+            "requirements-docs.txt",
+            "scripts/mkdocs_hooks.py",
+            "spec/*.json",
+            "dist/*.pdf",
+            "README.md",
+            "scripts/build_versioned_docs.py",
+            "scripts/sync_docs.py",
+        ):
+            assert expected_path in paths, f"docs-ci.yml {event_name}.paths missing {expected_path}"
 
     jobs = data.get("jobs", {})
     assert "docs-quality" in jobs
     steps = _collect_workflow_steps(jobs["docs-quality"])
+    for idx, step in enumerate(steps):
+        uses_val = step.get("uses")
+        if isinstance(uses_val, str):
+            assert "@" in uses_val
+            sha = uses_val.split("@", 1)[1]
+            assert SHA40_RE.fullmatch(sha), f"docs-ci.yml step #{idx} must pin 40-char SHA: {uses_val}"
     run_script = "\n".join(str(step.get("run", "")) for step in steps)
     assert "requirements-docs.txt" in run_script
 
+    main_ci = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    assert main_ci.get("permissions") == {"contents": "read"}
+    for job_name, job_cfg in main_ci.get("jobs", {}).items():
+        for idx, step in enumerate(_collect_workflow_steps(job_cfg)):
+            uses_val = step.get("uses")
+            if isinstance(uses_val, str):
+                assert "@" in uses_val
+                sha = uses_val.split("@", 1)[1]
+                assert SHA40_RE.fullmatch(sha), (
+                    f"ci.yml {job_name} step #{idx} must pin 40-char SHA: {uses_val}"
+                )
+
 
 def test_gitignore_pyproject_and_requirements_docs_configuration() -> None:
-    """Verify .gitignore excludes site_dist/, requirements-docs.txt pins MkDocs <2.0, and pyproject defines docs."""
+    """Verify .gitignore, .markdownlint.json MD013, and exact pyproject/requirements-docs parity."""
     gitignore_lines = {
         line.strip()
         for line in GITIGNORE_PATH.read_text(encoding="utf-8").splitlines()
@@ -1271,20 +1304,29 @@ def test_gitignore_pyproject_and_requirements_docs_configuration() -> None:
     for entry in ("site/", "site_dist/", ".pytest_cache/", "__pycache__/"):
         assert entry in gitignore_lines, f".gitignore must exclude '{entry}'"
 
+    mdlint = json.loads((REPO_ROOT / ".markdownlint.json").read_text(encoding="utf-8"))
+    assert mdlint.get("MD013") == {
+        "line_length": 80,
+        "code_blocks": False,
+        "tables": False,
+        "headings": False,
+    }
+
     assert REQUIREMENTS_DOCS_PATH.is_file(), "requirements-docs.txt must exist"
     reqs = REQUIREMENTS_DOCS_PATH.read_text(encoding="utf-8")
-    req_lines = {
+    req_lines = [
         line.strip()
         for line in reqs.splitlines()
         if line.strip() and not line.strip().startswith("#")
-    }
+    ]
     assert any(line.startswith("mkdocs") and "<2.0" in line for line in req_lines)
     assert any(line.startswith("mkdocs-material") and "<10.0" in line for line in req_lines)
     assert any(line.startswith("pymdown-extensions") for line in req_lines)
 
-    pyproject_text = PYPROJECT_PATH.read_text(encoding="utf-8")
-    assert "docs =" in pyproject_text or "docs=" in pyproject_text
-    assert "pyyaml" in pyproject_text.lower()
+    pyproject_data = tomllib.loads(PYPROJECT_PATH.read_text(encoding="utf-8"))
+    docs_deps = pyproject_data["project"]["optional-dependencies"]["docs"]
+    assert docs_deps == req_lines
+    assert any("pyyaml" in dep.lower() for dep in pyproject_data["project"]["optional-dependencies"]["dev"])
 
 
 def test_mkdocs_fr_only_language_separation_and_rendered_html(tmp_path: Path) -> None:
