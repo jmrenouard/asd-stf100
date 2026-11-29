@@ -3,6 +3,22 @@
 Toutes les évolutions notables de **ASD-STF100** sont documentées dans ce fichier.
 Le format s'appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement sémantique.
 
+## [1.0.1] — 2026-11-29
+
+### Ajouté
+
+- **Portail MkDocs Material versionné sur IONOS (`https://asd-stf100.lightpath.fr/`) :**
+  - Déploiement multi-versions avec alias `latest` (`v*`), alias `dev` (`main`) et manifeste `versions.json`.
+- **PDF versionnés téléchargeables :**
+  - Exposition des PDF compilés sous `/<version>/pdf/ASD-STF100_ISSUE1.pdf` (`application/pdf`, attribut `download`).
+  - Ajout de `docs/03-reference/telechargements-pdf.md` et de `ADR-002` (`docs/04-explications/adr-002-publication-mkdocs-versionnee.md`).
+
+### Modifié
+
+- **Durcissement CI et Docs-as-Code :**
+  - Permissions minimales (`permissions`) et épinglage par SHA dans les workflows GitHub Actions.
+  - Formatage `MD013` à 80 caractères et liens inter-quadrants dans `docs/03-reference/`.
+
 ## [1.0.0] — 2026-11-23
 
 ### Ajouté

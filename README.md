@@ -64,15 +64,15 @@ diataxis-fr-check docs --strict --check-stf
 
 ## Carte de la documentation (`docs/`)
 
-La documentation du dépôt applique elle-même **Diátaxis (FR)** et **ASD-STF100** :
+La documentation du dépôt applique elle-même **Diátaxis (FR)** et **ASD-STF100**. Le portail versionné est publié en ligne sur [asd-stf100.lightpath.fr](https://asd-stf100.lightpath.fr/) :
 
 | Quadrant | Répertoire | Contenu principal |
 | :--- | :--- | :--- |
 | **Portail** | [`docs/index.md`](docs/index.md) | Présentation et points d'entrée |
 | **1. Tutoriels** | [`docs/01-tutoriels/`](docs/01-tutoriels/index.md) | Démarrage rapide `stf-check` et initialisation Diátaxis FR |
 | **2. Guides pratiques** | [`docs/02-guides-pratiques/`](docs/02-guides-pratiques/index.md) | Procédures opérationnelles validées par `stf-check --mode procedural` |
-| **3. Référence** | [`docs/03-reference/`](docs/03-reference/index.md) | 53 règles, dictionnaire STF, catégories, matrice Diátaxis et CLI |
-| **4. Explications** | [`docs/04-explications/`](docs/04-explications/index.md) | Principes ASD-STF100, méthodologie Diátaxis/Docs-as-Code et ADR-001 |
+| **3. Référence** | [`docs/03-reference/`](docs/03-reference/index.md) | 53 règles, dictionnaire STF, catégories, matrice Diátaxis, CLI et [`telechargements-pdf.md`](docs/03-reference/telechargements-pdf.md) |
+| **4. Explications** | [`docs/04-explications/`](docs/04-explications/index.md) | Principes ASD-STF100, méthodologie Diátaxis/Docs-as-Code, ADR-001 et [ADR-002](docs/04-explications/adr-002-publication-mkdocs-versionnee.md) |
 
 ---
 
