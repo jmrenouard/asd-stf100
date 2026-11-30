@@ -32,7 +32,7 @@ Une commande fausse aggrave l'incident en production.
 
 ### Exemple 1 : Bascule primaire PostgreSQL avec Patroni
 
-~~~markdown
+````markdown
 # Runbook : Bascule primaire PostgreSQL avec Patroni
 
 Consultez les [Seuils de réplication](../03-reference/seuils-patroni.md)
@@ -95,11 +95,11 @@ Des écritures actives pendant le changement de rôle endommagent les données.
 
 - Référence des seuils : [Seuils Patroni](../03-reference/seuils-patroni.md)
 - Topologie cluster : [Architecture HA](../04-explications/topologie-ha.md)
-~~~
+````
 
 ### Exemple 2 : Renouvellement d'urgence d'un certificat TLS expiré
 
-~~~markdown
+````markdown
 # Runbook : Renouvellement d'urgence d'un certificat TLS expiré
 
 Consultez la [Matrice des certificats](../03-reference/certificats-tls.md)
@@ -174,11 +174,11 @@ Une perte de clé bloque le redémarrage du serveur frontal.
 
 - Inventaire TLS : [Matrice des certificats](../03-reference/certificats-tls.md)
 - Flux TLS : [Chaîne de confiance](../04-explications/chaine-confiance.md)
-~~~
+````
 
 ### Exemple 3 : Purge sécurisée d'un disque saturé en production
 
-~~~markdown
+````markdown
 # Runbook : Purge sécurisée d'un disque saturé en production
 
 Consultez les [Seuils de stockage](../03-reference/seuils-disque.md) avant de
@@ -252,7 +252,7 @@ Une suppression brute maintient l'espace bloqué et fausse l'état du service.
 
 - Seuils d'alerte : [Seuils de stockage](../03-reference/seuils-disque.md)
 - Politique de rétention : [Cycle des journaux](../04-explications/retention-journaux.md)
-~~~
+````
 
 ## Vérification
 
