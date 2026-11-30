@@ -234,7 +234,26 @@ def test_mkdocs_yml_configuration_and_portal_assets() -> None:
     ]
 
     guides_paths = _flatten_nav_paths(_find_nav_section(nav, "Guides pratiques"))
-    assert "02-guides-pratiques/publier-documentation-ionos.md" in guides_paths
+    for expected_guide in (
+        "02-guides-pratiques/corriger-erreurs-frequentes-stf100.md",
+        "02-guides-pratiques/rediger-runbook-astreinte-stf100.md",
+        "02-guides-pratiques/enrichir-dictionnaire-et-regles.md",
+        "02-guides-pratiques/utiliser-dictionnaire-personnalise-stf.md",
+        "02-guides-pratiques/publier-documentation-ionos.md",
+    ):
+        assert expected_guide in guides_paths
+        assert (REPO_ROOT / "docs" / expected_guide).is_file()
+
+    tutoriels_paths = _flatten_nav_paths(_find_nav_section(nav, "Tutoriels"))
+    for expected_tutorial in (
+        "01-tutoriels/01-demarrage-rapide-stf100.md",
+        "01-tutoriels/02-initialiser-doc-diataxis-fr.md",
+        "01-tutoriels/03-reecrire-runbook-incident-stf100.md",
+        "01-tutoriels/04-rediger-texte-descriptif-et-notes.md",
+        "01-tutoriels/05-publier-site-mkdocs-diataxis-local.md",
+    ):
+        assert expected_tutorial in tutoriels_paths
+        assert (REPO_ROOT / "docs" / expected_tutorial).is_file()
 
     explications_paths = _flatten_nav_paths(_find_nav_section(nav, "Explications"))
     assert "04-explications/adr-002-publication-mkdocs-versionnee.md" in explications_paths

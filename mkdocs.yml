@@ -109,10 +109,17 @@ nav:
       - 01-tutoriels/index.md
       - Démarrage rapide ASD-STF100: 01-tutoriels/01-demarrage-rapide-stf100.md
       - Initialiser une documentation Diátaxis FR: 01-tutoriels/02-initialiser-doc-diataxis-fr.md
+      - Réécrire un runbook d'incident: 01-tutoriels/03-reecrire-runbook-incident-stf100.md
+      - Mode descriptif, dictionnaire et LaTeX: 01-tutoriels/04-rediger-texte-descriptif-et-notes.md
+      - Construire un portail MkDocs en local: 01-tutoriels/05-publier-site-mkdocs-diataxis-local.md
   - Guides pratiques:
       - 02-guides-pratiques/index.md
       - Rédiger une procédure en ASD-STF100: 02-guides-pratiques/rediger-procedure-stf100.md
       - Rédiger une consigne de sécurité: 02-guides-pratiques/rediger-consigne-securite.md
+      - Corriger les erreurs fréquentes ASD-STF100: 02-guides-pratiques/corriger-erreurs-frequentes-stf100.md
+      - Rédiger un runbook d'astreinte: 02-guides-pratiques/rediger-runbook-astreinte-stf100.md
+      - Enrichir le dictionnaire contrôlé: 02-guides-pratiques/enrichir-dictionnaire-et-regles.md
+      - Utiliser un dictionnaire personnalisé: 02-guides-pratiques/utiliser-dictionnaire-personnalise-stf.md
       - Migrer une documentation vers Diátaxis: 02-guides-pratiques/migrer-documentation-diataxis.md
       - Configurer la CI Docs-as-Code: 02-guides-pratiques/configurer-ci-docs-as-code.md
       - Générer le PDF de spécification: 02-guides-pratiques/generer-pdf-specification.md

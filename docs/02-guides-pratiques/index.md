@@ -7,6 +7,10 @@ Chaque guide suit strictement la norme **ASD-STF100** en mode procédural.
 
 - [Rédiger une procédure en ASD-STF100](rediger-procedure-stf100.md)
 - [Rédiger une consigne de sécurité](rediger-consigne-securite.md)
+- [Corriger les erreurs fréquentes](corriger-erreurs-frequentes-stf100.md)
+- [Rédiger un runbook d'astreinte](rediger-runbook-astreinte-stf100.md)
+- [Enrichir le dictionnaire contrôlé](enrichir-dictionnaire-et-regles.md)
+- [Dictionnaire métier personnalisé](utiliser-dictionnaire-personnalise-stf.md)
 - [Migrer une documentation vers Diátaxis](migrer-documentation-diataxis.md)
 - [Configurer la CI Docs-as-Code](configurer-ci-docs-as-code.md)
 - [Générer le PDF de spécification](generer-pdf-specification.md)
