@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+import textwrap
 import tokenize
 from pathlib import Path
 from typing import Any
@@ -260,10 +261,171 @@ def test_howto_guides_cli_and_dictionary_inflections() -> None:
 
     # Verify all non-index operational How-To guides pass strict STF procedural mode.
     howto_files = sorted(p for p in HOWTO_DIR.rglob("*.md") if p.name != "index.md")
-    assert len(howto_files) >= 6
+    assert len(howto_files) >= 10
     res_stf = _run_module("asd_stf100.stf_check", "--mode", "procedural", *[str(p) for p in howto_files])
     assert res_stf.returncode == 0, res_stf.stdout + res_stf.stderr
     assert "Result: 0 errors, 0 warnings." in res_stf.stdout
+
+
+def test_tutorial_03_04_05_verbatim_execution(tmp_path: Path) -> None:
+    """Execute verbatim Markdown snippets and scaffold steps from tutorials 03, 04, and 05."""
+    # Tutorial 03: failing and passing incident runbooks
+    tut3 = (TUTORIALS_DIR / "03-reecrire-runbook-incident-stf100.md").read_text(encoding="utf-8")
+    tut3_md = [b["body"] for b in _extract_fenced_blocks(tut3) if b["lang"] == "markdown"]
+    assert len(tut3_md) == 2
+
+    runbook_file = tmp_path / "runbook_incident.md"
+    runbook_file.write_text(tut3_md[0] + "\n", encoding="utf-8")
+    res_t3_bad = _run_module("asd_stf100.stf_check", "--mode", "procedural", str(runbook_file))
+    assert res_t3_bad.returncode == 1
+    assert "Result: 7 errors, 8 warnings." in res_t3_bad.stdout
+    assert "Result: 7 errors, 8 warnings." in tut3
+
+    runbook_file.write_text(tut3_md[1] + "\n", encoding="utf-8")
+    res_t3_good = _run_module("asd_stf100.stf_check", "--mode", "procedural", str(runbook_file))
+    assert res_t3_good.returncode == 0, res_t3_good.stdout + res_t3_good.stderr
+    assert "Result: 0 errors, 0 warnings." in res_t3_good.stdout
+
+    # Tutorial 04: descriptive mode, LaTeX masking, --no-vocab, and custom --dict
+    tut4 = (TUTORIALS_DIR / "04-rediger-texte-descriptif-et-notes.md").read_text(encoding="utf-8")
+    tut4_md = [b["body"] for b in _extract_fenced_blocks(tut4) if b["lang"] == "markdown"]
+    assert len(tut4_md) == 5
+
+    telem_file = tmp_path / "telemetry.md"
+    telem_file.write_text(tut4_md[0] + "\n", encoding="utf-8")
+    res_t4_bad = _run_module("asd_stf100.stf_check", "--mode", "descriptive", str(telem_file))
+    assert res_t4_bad.returncode == 1
+    assert "Result: 2 errors, 5 warnings." in res_t4_bad.stdout
+
+    for idx in (1, 2):
+        sample_file = tmp_path / f"sample_{idx}.md"
+        sample_file.write_text(tut4_md[idx] + "\n", encoding="utf-8")
+        res_ok = _run_module("asd_stf100.stf_check", "--mode", "descriptive", str(sample_file))
+        assert res_ok.returncode == 0, res_ok.stdout + res_ok.stderr
+        assert "Result: 0 errors, 0 warnings." in res_ok.stdout
+
+    domain_file = tmp_path / "note_domaine.md"
+    dict_file = tmp_path / "dict_local.md"
+    domain_file.write_text(tut4_md[3] + "\n", encoding="utf-8")
+    dict_file.write_text(tut4_md[4] + "\n", encoding="utf-8")
+
+    res_novocab = _run_module(
+        "asd_stf100.stf_check", "--mode", "descriptive", "--no-vocab", str(domain_file)
+    )
+    assert res_novocab.returncode == 0, res_novocab.stdout + res_novocab.stderr
+    assert "Result: 0 errors, 0 warnings." in res_novocab.stdout
+
+    res_dict = _run_module(
+        "asd_stf100.stf_check", "--mode", "descriptive", "--dict", str(dict_file), str(domain_file)
+    )
+    assert res_dict.returncode == 0, res_dict.stdout + res_dict.stderr
+    assert "Result: 0 errors, 0 warnings." in res_dict.stdout
+    for approved_word in ("sonde", "latence", "télémétrie"):
+        assert approved_word not in res_dict.stdout
+
+    # Tutorial 05: logiciel --with-ci scaffold + 4 quadrant pages + strict check + MkDocs build
+    tut5 = (TUTORIALS_DIR / "05-publier-site-mkdocs-diataxis-local.md").read_text(encoding="utf-8")
+    tut5_md = [b["body"] for b in _extract_fenced_blocks(tut5) if b["lang"] == "markdown"]
+    assert len(tut5_md) == 4
+
+    portal_dir = tmp_path / "demo-portail"
+    res_scaf = _run_module(
+        "asd_stf100.scaffold_diataxis_fr", str(portal_dir), "--profile", "logiciel", "--with-ci"
+    )
+    assert res_scaf.returncode == 0, res_scaf.stderr
+
+    rel_targets = (
+        "01-tutoriels/01-premier-pas.md",
+        "02-guides-pratiques/redemarrer-service.md",
+        "03-reference/parametres-service.md",
+        "04-explications/architecture-flux.md",
+    )
+    for rel_target, body in zip(rel_targets, tut5_md, strict=True):
+        (portal_dir / "docs" / rel_target).write_text(body + "\n", encoding="utf-8")
+
+    res_chk = _run_module(
+        "asd_stf100.diataxis_check_fr", str(portal_dir / "docs"), "--strict", "--check-stf"
+    )
+    assert res_chk.returncode == 0, res_chk.stdout + res_chk.stderr
+    assert "Summary: 0 error(s), 0 warning(s) across 9 markdown file(s)." in res_chk.stdout
+    assert "Summary: 0 error(s), 0 warning(s) across 9 markdown file(s)." in tut5
+
+    if importlib.util.find_spec("mkdocs") and importlib.util.find_spec("material"):
+        site_dir = tmp_path / "demo-portail-site"
+        res_mk = subprocess.run(
+            [sys.executable, "-m", "mkdocs", "build", "--strict", "-d", str(site_dir)],
+            cwd=str(portal_dir),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        assert res_mk.returncode == 0, res_mk.stdout + res_mk.stderr
+        arch_html = (site_dir / "04-explications" / "architecture-flux" / "index.html").read_text(
+            encoding="utf-8"
+        )
+        assert 'class="mermaid"' in arch_html
+
+
+def test_new_howto_embedded_examples_pass_stf_and_load_dicts(tmp_path: Path) -> None:
+    """Verify embedded before/after examples, full runbooks, and custom dictionaries in new how-tos."""
+    # Validate all 8 before/after pairs in corriger-erreurs-frequentes-stf100.md
+    fixes_doc = (HOWTO_DIR / "corriger-erreurs-frequentes-stf100.md").read_text(encoding="utf-8")
+    fix_blocks = [
+        textwrap.dedent(b["body"])
+        for b in _extract_fenced_blocks(fixes_doc)
+        if b["lang"] == "markdown"
+    ]
+    assert len(fix_blocks) == 16
+
+    for idx in range(0, len(fix_blocks), 2):
+        bad_file = tmp_path / f"bad_{idx}.md"
+        good_file = tmp_path / f"good_{idx}.md"
+        bad_file.write_text(fix_blocks[idx] + "\n", encoding="utf-8")
+        good_file.write_text(fix_blocks[idx + 1] + "\n", encoding="utf-8")
+
+        res_bad = _run_module("asd_stf100.stf_check", "--mode", "procedural", str(bad_file))
+        assert res_bad.returncode == 1, f"Before block #{idx // 2 + 1} unexpectedly passed"
+
+        res_good = _run_module("asd_stf100.stf_check", "--mode", "procedural", str(good_file))
+        assert res_good.returncode == 0, f"After block #{idx // 2 + 1} failed:\n{res_good.stdout}"
+        assert "Result: 0 errors, 0 warnings." in res_good.stdout
+
+    # Validate all 3 complete runbook examples in rediger-runbook-astreinte-stf100.md
+    runbooks_doc = (HOWTO_DIR / "rediger-runbook-astreinte-stf100.md").read_text(encoding="utf-8")
+    runbook_blocks = [
+        textwrap.dedent(b["body"])
+        for b in _extract_fenced_blocks(runbooks_doc)
+        if b["lang"] == "markdown"
+    ]
+    assert len(runbook_blocks) == 3
+
+    for idx, body in enumerate(runbook_blocks, start=1):
+        rb_file = tmp_path / f"runbook_{idx}.md"
+        rb_file.write_text(body + "\n", encoding="utf-8")
+        res_rb = _run_module("asd_stf100.stf_check", "--mode", "procedural", str(rb_file))
+        assert res_rb.returncode == 0, f"Runbook #{idx} failed:\n{res_rb.stdout}"
+        assert "Result: 0 errors, 0 warnings." in res_rb.stdout
+
+    # Validate custom Markdown and JSON dictionaries in utiliser-dictionnaire-personnalise-stf.md
+    custom_doc = (HOWTO_DIR / "utiliser-dictionnaire-personnalise-stf.md").read_text(encoding="utf-8")
+    custom_blocks = _extract_fenced_blocks(custom_doc)
+    md_dicts = [textwrap.dedent(b["body"]) for b in custom_blocks if b["lang"] == "markdown"]
+    json_dicts = [textwrap.dedent(b["body"]) for b in custom_blocks if b["lang"] == "json"]
+    assert len(md_dicts) == 1 and len(json_dicts) == 1
+
+    md_dict_path = tmp_path / "custom.md"
+    json_dict_path = tmp_path / "custom.json"
+    md_dict_path.write_text(md_dicts[0] + "\n", encoding="utf-8")
+    json_dict_path.write_text(json_dicts[0] + "\n", encoding="utf-8")
+
+    vocab_md = load_dictionary(md_dict_path)
+    assert "purger" in vocab_md.approved
+    assert "stopper" in vocab_md.unapproved
+
+    vocab_json = load_dictionary(json_dict_path)
+    assert "calibrer" in vocab_json.approved
+    assert "stopper" in vocab_json.unapproved
 
 
 def test_repo_markdown_diagram_hygiene_and_python_english_comments() -> None:
