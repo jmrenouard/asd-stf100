@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/**"
       - "mkdocs.yml"
+      - "overrides/**"
       - "README.md"
       - "CHANGELOG.md"
       - "CONTRIBUTING.md"
@@ -28,6 +29,7 @@ on:
     paths:
       - "docs/**"
       - "mkdocs.yml"
+      - "overrides/**"
       - "README.md"
       - "CHANGELOG.md"
       - "CONTRIBUTING.md"
@@ -115,6 +117,10 @@ jobs:
             site_dist/versions.json \
             site_dist/index.html \
             site_dist/.htaccess \
+            site_dist/robots.txt \
+            site_dist/sitemap.xml \
+            site_dist/llms.txt \
+            site_dist/BingSiteAuth.xml \
             site_dist/main/index.html \
             site_dist/main/pdf/ASD-STF100_ISSUE1.pdf \
             site_dist/latest/index.html; do
@@ -207,6 +213,10 @@ jobs:
       - name: Run live HTTPS smoke checks on asd-stf100.lightpath.fr
         run: |
           curl -fsSL https://asd-stf100.lightpath.fr/versions.json | grep -q '"version"'
+          curl -fsSL https://asd-stf100.lightpath.fr/robots.txt | grep -q 'Sitemap:'
+          curl -fsSL https://asd-stf100.lightpath.fr/sitemap.xml | grep -q 'sitemapindex'
+          curl -fsSL https://asd-stf100.lightpath.fr/llms.txt | grep -q 'ASD-STF100'
+          curl -fsSL https://asd-stf100.lightpath.fr/BingSiteAuth.xml | grep -q '26999CE6D22B64092F4F3CB9159AC386'
           curl -fsSLI https://asd-stf100.lightpath.fr/latest/
           curl -fsSLI https://asd-stf100.lightpath.fr/main/
           curl -fsSLI https://asd-stf100.lightpath.fr/latest/pdf/ASD-STF100_ISSUE1.pdf | grep -iE '^content-type:[[:space:]]*application/pdf'

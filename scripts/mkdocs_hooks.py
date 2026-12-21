@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from mkdocs.structure.files import Files
 
 DEFAULT_REPO_URL = "https://github.com/jmrenouard/asd-stf100"
+DEFAULT_CF_BEACON_TOKEN = "a38d890a9b7a415db4aefe670d9ecbfb"
 PDF_OUTPUT_DIR = "pdf"
 VIRTUAL_DOCS: dict[str, tuple[str, str]] = {
     "overview.md": ("README.md", ""),
@@ -700,6 +701,14 @@ def on_config(config: Any) -> Any:
         config.site_url = site_url.rstrip("/") + "/"
 
     config.edit_uri = "edit/main/docs/" if _effective_repo_ref() == "main" else ""
+
+    extra = getattr(config, "extra", None)
+    if not isinstance(extra, dict):
+        config.extra = {}
+        extra = config.extra
+    extra["cf_beacon_token"] = os.environ.get(
+        "CF_BEACON_TOKEN", DEFAULT_CF_BEACON_TOKEN
+    ).strip()
 
     mdx = getattr(config, "mdx_configs", None)
     if isinstance(mdx, dict):
