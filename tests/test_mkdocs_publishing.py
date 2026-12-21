@@ -1122,6 +1122,8 @@ def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_pat
     assert "../main/" in (out_dir / "dev" / "index.html").read_text(encoding="utf-8")
     assert "./v1.1.0/" in (out_dir / "index.html").read_text(encoding="utf-8")
     v110_html = (out_dir / "v1.1.0" / "index.html").read_text(encoding="utf-8")
+    assert "<title>ASD-STF100 — Français Technique Simplifié</title>" in v110_html
+    assert "<title>Accueil</title>" not in v110_html
     assert 'property="og:title"' in v110_html
     assert 'name="twitter:card"' in v110_html
     assert '"@type": "SoftwareApplication"' in v110_html

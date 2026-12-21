@@ -5,7 +5,7 @@
   {% set raw_page_title = (page.title | striptags | trim) if (page and page.title) else '' %}
   {% set page_title = raw_meta_title if raw_meta_title else raw_page_title %}
   {% if page and page.is_homepage %}
-    {% if page_title and page_title != config.site_name and config.site_name not in page_title and 'ASD-STF100' not in page_title %}
+    {% if page_title and (page_title | lower) not in ['accueil', 'home'] and page_title != config.site_name and config.site_name not in page_title and 'ASD-STF100' not in page_title %}
       <title>{{ page_title }}</title>
     {% else %}
       <title>{{ config.site_name }}</title>
@@ -23,7 +23,7 @@
     {% set raw_page_title = (page.title | striptags | trim) if page.title else '' %}
     {% set page_title = raw_meta_title if raw_meta_title else raw_page_title %}
     {% if page.is_homepage %}
-      {% set seo_title = page_title if (page_title and page_title != config.site_name and config.site_name not in page_title and 'ASD-STF100' not in page_title) else config.site_name %}
+      {% set seo_title = page_title if (page_title and (page_title | lower) not in ['accueil', 'home'] and page_title != config.site_name and config.site_name not in page_title and 'ASD-STF100' not in page_title) else config.site_name %}
     {% elif page_title and page_title != config.site_name %}
       {% set seo_title = page_title ~ " - " ~ config.site_name %}
     {% else %}
