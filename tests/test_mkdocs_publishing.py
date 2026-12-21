@@ -794,9 +794,11 @@ def test_mkdocs_hooks_importable_without_mkdocs_or_pathspec(
                 "nav": [{"Accueil": "index.md"}],
             }
         )
+        monkeypatch.delenv("CF_BEACON_TOKEN", raising=False)
+        assert hooks.DEFAULT_CF_BEACON_TOKEN == ""
         hooks.on_config(cfg)
         assert cfg["edit_uri"] == "edit/main/docs/"
-        assert cfg["extra"]["cf_beacon_token"] == hooks.DEFAULT_CF_BEACON_TOKEN
+        assert cfg["extra"]["cf_beacon_token"] == ""
         monkeypatch.setenv("CF_BEACON_TOKEN", "override-token")
         hooks.on_config(cfg)
         assert cfg["extra"]["cf_beacon_token"] == "override-token"
@@ -1017,12 +1019,17 @@ def test_build_versioned_docs_end_to_end_worktree(tmp_path: Path) -> None:
     assert not leaked_sensitive, f"Sensitive or log files leaked into built output: {leaked_sensitive}"
 
 
-def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_path: Path) -> None:
+def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     """End-to-end build in a temporary Git repo with v1.0.0, v1.1.0, and main verifying manifest and aliases."""
     if not _has_mkdocs_material():
         pytest.skip("mkdocs and mkdocs-material are not installed in current test environment")
     if shutil.which("git") is None:
         pytest.skip("git executable required for synthetic multi-version repository test")
+
+    monkeypatch.delenv("CF_BEACON_TOKEN", raising=False)
 
     synth_repo = tmp_path / "synth_repo"
     synth_repo.mkdir()
@@ -1127,7 +1134,9 @@ def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_pat
     assert 'property="og:title"' in v110_html
     assert 'name="twitter:card"' in v110_html
     assert '"@type": "SoftwareApplication"' in v110_html
-    assert "a38d890a9b7a415db4aefe670d9ecbfb" in v110_html
+    assert "a38d890a9b7a415db4aefe670d9ecbfb" not in v110_html
+    assert "cloudflareinsights.com" not in v110_html
+    assert "data-cf-beacon" not in v110_html
     assert not _find_private_files(out_dir)
 
 

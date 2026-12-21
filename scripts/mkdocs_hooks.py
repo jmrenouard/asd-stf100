@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from mkdocs.structure.files import Files
 
 DEFAULT_REPO_URL = "https://github.com/jmrenouard/asd-stf100"
-DEFAULT_CF_BEACON_TOKEN = "a38d890a9b7a415db4aefe670d9ecbfb"
+DEFAULT_CF_BEACON_TOKEN = ""
 PDF_OUTPUT_DIR = "pdf"
 VIRTUAL_DOCS: dict[str, tuple[str, str]] = {
     "overview.md": ("README.md", ""),
