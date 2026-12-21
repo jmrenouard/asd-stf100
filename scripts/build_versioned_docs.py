@@ -20,9 +20,17 @@ _PRIVATE_OUTPUT_RE = re.compile(r"(?i)(?:(?:^|/)\.env[^/]*$|\.(?:kdbx|keyx|log)$
 
 ALWAYS_OVERLAY_FILES: tuple[str, ...] = (
     "mkdocs.yml",
+    "overrides/main.html",
     "scripts/mkdocs_hooks.py",
     "docs/stylesheets/extra.css",
     "docs/assets/logo.svg",
+)
+
+BINGSITEAUTH_XML = (
+    '<?xml version="1.0"?>\n'
+    "<users>\n"
+    "\t<user>26999CE6D22B64092F4F3CB9159AC386</user>\n"
+    "</users>\n"
 )
 
 FALLBACK_OVERLAY_FILES: tuple[str, ...] = ("docs/index.md",)
@@ -121,10 +129,56 @@ def render_redirect_html(
     )
 
 
+def render_robots_txt(base_url: str) -> str:
+    """Render root `robots.txt` disallowing dev/main aliases and pointing to root `sitemap.xml`."""
+    clean_base = base_url.rstrip("/")
+    return (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /main/\n"
+        "Disallow: /dev/\n"
+        "Disallow: /master/\n\n"
+        f"Sitemap: {clean_base}/sitemap.xml\n"
+    )
+
+
+def render_root_sitemap_xml(sitemap_urls: list[str]) -> str:
+    """Render root `<sitemapindex>` referencing canonical latest-release sitemaps."""
+    items = "".join(
+        f"  <sitemap>\n    <loc>{html.escape(url, quote=True)}</loc>\n  </sitemap>\n"
+        for url in sitemap_urls
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{items}"
+        "</sitemapindex>\n"
+    )
+
+
+def render_llms_txt(base_url: str, latest_version: str) -> str:
+    """Render curated `/llms.txt` index summarizing ASD-STF100 documentation."""
+    clean_base = base_url.rstrip("/")
+    ver = latest_version.strip("/")
+    return (
+        "# ASD-STF100 — Français Technique Simplifié\n\n"
+        "> Norme ouverte de rédaction technique contrôlée, linter STF, architecture Diátaxis FR et chaîne Docs-as-Code.\n\n"
+        f"- Portail canonique ({ver}): {clean_base}/{ver}/\n"
+        f"- Sitemap: {clean_base}/sitemap.xml\n"
+        f"- Tutoriels: {clean_base}/{ver}/01-tutoriels/\n"
+        f"- Guides pratiques: {clean_base}/{ver}/02-guides-pratiques/\n"
+        f"- Référence: {clean_base}/{ver}/03-reference/\n"
+        f"- Explications: {clean_base}/{ver}/04-explications/\n"
+        "- Dépôt source: https://github.com/jmrenouard/asd-stf100\n"
+    )
+
+
 def render_htaccess(latest_version: str, main_version: str = "main") -> str:
     """Render Apache `.htaccess` for IONOS with HTTPS enforcement, security headers, and version redirects."""
     clean_latest = latest_version.strip("/")
     clean_main = main_version.strip("/")
+    escaped_latest = re.escape(clean_latest)
+    noindex_branches = "dev|master" if clean_latest == clean_main else f"{re.escape(clean_main)}|dev|master"
     return f"""# ASD-STF100 Versioned Documentation Apache Configuration (IONOS)
 Options -Indexes -MultiViews
 DirectoryIndex index.html
@@ -144,6 +198,12 @@ ErrorDocument 404 /{clean_latest}/404.html
   <FilesMatch "versions\\.json$">
     Header set Cache-Control "public, max-age=300, must-revalidate"
   </FilesMatch>
+  <If "%{{REQUEST_URI}} == '/'">
+    Header always set Cache-Control "no-cache, no-store, must-revalidate"
+  </If>
+  <If "%{{REQUEST_URI}} =~ m@^/(?:{noindex_branches})(?:/|$)@ || (%{{REQUEST_URI}} =~ m@^/v?\\d+\\.\\d+\\.\\d+(?:/|$)@ && %{{REQUEST_URI}} !~ m@^/{escaped_latest}(?:/|$)@)">
+    Header always set X-Robots-Tag "noindex, follow"
+  </If>
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -375,8 +435,25 @@ def build_versioned_site(
         )
 
     latest_version = release_tags[0] if release_tags else "main"
+    clean_base = base_url.rstrip("/")
     (resolved_out / ".htaccess").write_text(
         render_htaccess(latest_version=latest_version, main_version="main"),
+        encoding="utf-8",
+    )
+    (resolved_out / "robots.txt").write_text(
+        render_robots_txt(clean_base),
+        encoding="utf-8",
+    )
+    (resolved_out / "sitemap.xml").write_text(
+        render_root_sitemap_xml([f"{clean_base}/{latest_version}/sitemap.xml"]),
+        encoding="utf-8",
+    )
+    (resolved_out / "llms.txt").write_text(
+        render_llms_txt(clean_base, latest_version),
+        encoding="utf-8",
+    )
+    (resolved_out / "BingSiteAuth.xml").write_text(
+        BINGSITEAUTH_XML,
         encoding="utf-8",
     )
     (resolved_out / "index.html").write_text(

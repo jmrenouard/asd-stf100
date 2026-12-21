@@ -7,6 +7,7 @@ on:
     paths:
       - "docs/**"
       - "mkdocs.yml"
+      - "overrides/**"
       - ".vale.ini"
       - ".vale/**"
       - ".markdownlint.json"
@@ -23,6 +24,7 @@ on:
     paths:
       - "docs/**"
       - "mkdocs.yml"
+      - "overrides/**"
       - ".vale.ini"
       - ".vale/**"
       - ".markdownlint.json"

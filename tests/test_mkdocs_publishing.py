@@ -796,6 +796,13 @@ def test_mkdocs_hooks_importable_without_mkdocs_or_pathspec(
         )
         hooks.on_config(cfg)
         assert cfg["edit_uri"] == "edit/main/docs/"
+        assert cfg["extra"]["cf_beacon_token"] == hooks.DEFAULT_CF_BEACON_TOKEN
+        monkeypatch.setenv("CF_BEACON_TOKEN", "override-token")
+        hooks.on_config(cfg)
+        assert cfg["extra"]["cf_beacon_token"] == "override-token"
+        monkeypatch.setenv("CF_BEACON_TOKEN", "")
+        hooks.on_config(cfg)
+        assert cfg["extra"]["cf_beacon_token"] == ""
     finally:
         sys.modules.pop("mkdocs_hooks_no_deps", None)
 
@@ -881,6 +888,19 @@ def test_build_versioned_docs_render_htaccess_and_redirect_html() -> None:
     assert "/main/$1" in htaccess
     assert "R=302" in htaccess
     assert "ErrorDocument 404 /v1.0.0/404.html" in htaccess
+    assert 'X-Robots-Tag "noindex, follow"' in htaccess
+    assert "no-cache, no-store, must-revalidate" in htaccess
+    assert "v1\\.0\\.0" in htaccess
+
+    robots_txt = builder.render_robots_txt("https://asd-stf100.lightpath.fr")
+    assert "Disallow: /main/" in robots_txt
+    assert "Sitemap: https://asd-stf100.lightpath.fr/sitemap.xml" in robots_txt
+    sitemap_xml = builder.render_root_sitemap_xml(["https://asd-stf100.lightpath.fr/v1.0.1/sitemap.xml"])
+    assert "<sitemapindex" in sitemap_xml
+    assert "https://asd-stf100.lightpath.fr/v1.0.1/sitemap.xml" in sitemap_xml
+    llms_txt = builder.render_llms_txt("https://asd-stf100.lightpath.fr", "v1.0.1")
+    assert "https://asd-stf100.lightpath.fr/v1.0.1/" in llms_txt
+    assert "26999CE6D22B64092F4F3CB9159AC386" in builder.BINGSITEAUTH_XML
 
     redirect_html = builder.render_redirect_html("/v1.0.0/", "ASD-STF100 — Documentation")
     assert "<!doctype html>" in redirect_html.lower()
@@ -939,6 +959,10 @@ def test_build_versioned_docs_end_to_end_worktree(tmp_path: Path) -> None:
         out_dir / "versions.json",
         out_dir / "index.html",
         out_dir / ".htaccess",
+        out_dir / "robots.txt",
+        out_dir / "sitemap.xml",
+        out_dir / "llms.txt",
+        out_dir / "BingSiteAuth.xml",
         out_dir / "latest" / "index.html",
         out_dir / "dev" / "index.html",
         out_dir / "main" / "index.html",
@@ -1001,6 +1025,7 @@ def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_pat
     synth_repo = tmp_path / "synth_repo"
     synth_repo.mkdir()
     shutil.copy2(MKDOCS_CONFIG_PATH, synth_repo / "mkdocs.yml")
+    shutil.copytree(REPO_ROOT / "overrides", synth_repo / "overrides")
     (synth_repo / "scripts").mkdir()
     shutil.copy2(HOOKS_SCRIPT_PATH, synth_repo / "scripts" / "mkdocs_hooks.py")
     shutil.copytree(REPO_ROOT / "docs", synth_repo / "docs")
@@ -1061,6 +1086,10 @@ def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_pat
         "versions.json",
         "index.html",
         ".htaccess",
+        "robots.txt",
+        "sitemap.xml",
+        "llms.txt",
+        "BingSiteAuth.xml",
         "v1.0.0/index.html",
         "v1.0.0/pdf/ASD-STF100_ISSUE1.pdf",
         "v1.1.0/index.html",
@@ -1090,6 +1119,11 @@ def test_build_versioned_docs_end_to_end_synthetic_multiversion_git_repo(tmp_pat
     assert "../v1.1.0/" in (out_dir / "latest" / "index.html").read_text(encoding="utf-8")
     assert "../main/" in (out_dir / "dev" / "index.html").read_text(encoding="utf-8")
     assert "./v1.1.0/" in (out_dir / "index.html").read_text(encoding="utf-8")
+    v110_html = (out_dir / "v1.1.0" / "index.html").read_text(encoding="utf-8")
+    assert 'property="og:title"' in v110_html
+    assert 'name="twitter:card"' in v110_html
+    assert '"@type": "SoftwareApplication"' in v110_html
+    assert "a38d890a9b7a415db4aefe670d9ecbfb" in v110_html
     assert not _find_private_files(out_dir)
 
 
